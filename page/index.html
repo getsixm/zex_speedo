@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- The style of every screen is in zexframework. Without it: the copy that is here. -->
+<link rel="stylesheet" href="https://cfx-nui-zexframework/style/pose.css" onerror="this.onerror = null; this.href = 'pose.css'"><script src="pose.js"></script>
+<style>
+  /* On the bottom line of the minimap, with its margin (--b and --g of pose.css). */
+  #box { position: absolute; bottom: calc(var(--b) + var(--above, 0vh)); display: flex; flex-direction: column; align-items: flex-end; opacity: 0; transition: opacity .3s var(--elan); filter: var(--ombre);
+    --z: calc(var(--contour) / var(--size, .7)); }   /* Size changes the letters, not their outline */
+  #box.on { opacity: 1; }
+  .bottom-right { right: var(--g); }
+  .bottom-left { left: var(--g); }
+  .bottom-center { left: 50%; transform: translateX(-50%); }
+  #line, #bar { zoom: var(--size, .7); }
+  #line { display: flex; align-items: flex-end; gap: 1.3vh; }
+  #speed, #unit, .part { font: 800 10.4vh/1 var(--lettres); font-style: var(--pente); font-variant-numeric: tabular-nums; -webkit-text-stroke: var(--z) var(--encre); paint-order: stroke fill; }
+  #speed, #unit, #level { text-box: trim-both cap alphabetic; }
+  #side { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5vh; }
+  #unit { font-size: 3.2vh; text-transform: uppercase; }
+  .part { display: flex; align-items: center; gap: .8vh; font-size: 2.3vh; }
+  svg { width: 2.9vh; height: 2.9vh; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .under { stroke: var(--encre); stroke-width: 3.8; }   /* the outline of an icon */
+  #engine svg { width: 3.7vh; height: 3.7vh; margin-inline-start: -.2vh; }
+  #engine .under { stroke-width: 2.6; } #engine .full { fill: currentColor; stroke: none; }
+  /* Twenty pieces that grow a little. The last five: the red zone. */
+  #bar { display: flex; align-items: flex-end; gap: .42vh; height: 2.6vh; margin-top: 1.5vh; }
+  #bar i { width: 1.12vh; height: calc(1.45vh + var(--n) * .055vh); border-radius: .22vh; background: #fff; opacity: .26; box-shadow: 0 0 0 calc(var(--z) / 2) var(--encre); transition: opacity .18s linear; }
+  #bar i:nth-child(n + 16) { background: var(--rose); opacity: .45; }
+  #bar i.on { opacity: 1; }
+  .low, #engine.broken { color: var(--rose); }
+  #engine.damaged { color: var(--orange); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="box">
+  <div id="line">
+    <span id="speed">0</span>
+    <div id="side">
+      <span id="engine" class="part" hidden><svg viewBox="0 0 24 24"><path class="under" d="M8 5h7.500v2.200H13V9h3.200L18 11.200V13h1.600v-2.400H22v8h-2.400V16H18v3h-7.500L8 17H5.600v-2.600H4.400V17H2v-7h2.400v2.400h1.200V9.600h2L9 9h1.700V7.200H8Z"/><path class="full" d="M8 5h7.500v2.200H13V9h3.200L18 11.200V13h1.600v-2.400H22v8h-2.400V16H18v3h-7.500L8 17H5.600v-2.600H4.400V17H2v-7h2.400v2.400h1.200V9.600h2L9 9h1.700V7.200H8Z"/></svg></span>
+      <span id="fuel" class="part" hidden><svg viewBox="0 0 24 24"><path class="under" d="M4 21V4h9v17M3 21h11M6.500 8h4M13 10h3v7a1.500 1.500 0 0 0 3 0V8l-3-3"/><path d="M4 21V4h9v17M3 21h11M6.500 8h4M13 10h3v7a1.500 1.500 0 0 0 3 0V8l-3-3"/></svg><span id="level"></span></span>
+      <span id="unit"></span>
+    </div>
+  </div>
+  <div id="bar"></div>
+</div>
+<script>
+  const at = id => document.getElementById(id);
+  for (let n = 0; n < 20; n++) { const e = document.createElement('i'); e.style.setProperty('--n', n); at('bar').append(e); }
+  addEventListener('message', ({ data }) => {
+    if (data?.action === 'hide') at('box').classList.remove('on');
+    else if (data?.action === 'show') {
+      at('speed').textContent = data.speed;
+      at('fuel').hidden = typeof data.fuel !== 'number';
+      if (!at('fuel').hidden) {
+        at('level').textContent = Math.round(Math.max(0, Math.min(100, data.fuel))) + '%';
+        at('fuel').classList.toggle('low', data.fuel <= 10);
+      }
+      at('bar').hidden = typeof data.bar !== 'number';
+      [...at('bar').children].forEach((e, n) => e.classList.toggle('on', n < data.bar));
+      at('engine').hidden = !data.engine || data.engine === 'good';
+      at('engine').className = `part ${data.engine || ''}`;
+      at('box').classList.add('on');
+    }
+  });
+  fetch(`https://${GetParentResourceName()}/ready`, { method: 'POST', body: '{}' }).then(r => r.json()).then(s => {
+    at('unit').textContent = s.Unit;
+    at('box').classList.add(s.Position);   // 'on' may already be there: the first message can come before
+    at('box').style.setProperty('--size', Math.max(30, Math.min(200, Number(s.Size) || 70)) / 100);
+    if (s.Rounds && s.Position === 'bottom-right') at('box').style.setProperty('--above', (Number(s.Above) || 0) + 'vh');
+  });
+</script>
+</body>
+</html>
