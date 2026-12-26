@@ -2,7 +2,7 @@
 
 The speed, the fuel and the engine, at the wheel only. Nothing on foot. It needs nothing else, and is made to be replaced: remove its line of `server.cfg` and put yours.
 
-A resource for [ZexM](https://getzexm.com) servers. Version `1.1.1`, the one that comes with ZexM 0.4.2. It is public and you can modify it: see [the license](#license).
+A resource for [ZexM](https://getzexm.com) servers. Version `1.1.1`, the one that comes with ZexM 0.4.4. It is public and you can modify it: see [the license](#license).
 
 > [!WARNING]
 > The ZEX resources are still in beta. Names and settings can change between two versions.
