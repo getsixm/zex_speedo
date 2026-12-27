@@ -5,7 +5,7 @@ lua54 'yes'
 
 name 'zex_speedo'
 description 'The speed, the fuel and the state of the engine while driving'
-version '1.1.1'
+version '1.1.2'
 
 client_scripts { 'config.lua', 'minimap.lua', 'client.lua' }
 ui_page 'page/index.html'
